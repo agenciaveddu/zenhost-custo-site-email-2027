@@ -55,3 +55,7 @@ O script confere os identificadores de mensagem e os cabeçalhos de resposta. Um
 4. Responda pelo endereço corporativo. No destino, confira De e Responder para. Responda de volta, verifique a chegada na caixa corporativa e procure a primeira resposta em Enviados nas duas contas.
 
 Consulte a [mudança anunciada pelo Google](https://support.google.com/mail/answer/17101213?hl=pt-BR) e o [guia de configuração da ZenHost](https://zenhost.com.br/blog/gmail-com-dominio-proprio).
+
+## WordPress e desempenho na migração
+
+[Experimento com 80 visitas](wordpress/README.md) com dados em CSV e JSON, laboratório reproduzível e material para agências. Compare a primeira visita e o retorno no [estudo da ZenHost](https://zenhost.com.br/estudos/cache-wordpress#laboratorio).

@@ -1,0 +1,51 @@
+ZenHost | Roteiro de migração de WordPress para agências
+
+Projeto _____________________  Responsável _____________________  Data ___________
+Página pública ______________  Origem _____________  Destino _____________________
+Dispositivo _________________  Conexão ____________  Local _______________________
+Versões do WordPress, tema, plugins e PHP ________________________________________
+CDN e cache de página ___________________________________________________________
+
+1. Antes da cópia
+[ ] Obter autorização e combinar a janela de mudança e o critério de retorno.
+[ ] Testar a restauração do backup completo em ambiente separado.
+[ ] Conferir arquivos, banco, contas de e-mail e limites de armazenamento.
+[ ] Registrar DNS, TTL, SSL, tarefas programadas e dependências externas.
+[ ] Preparar uma cópia de teste protegida, com pagamentos e e-mails desativados.
+
+2. Comparação
+Use a mesma versão do site em dois endereços autorizados e a mesma ferramenta.
+No Chrome, abra DevTools, Desempenho, inicie a gravação e navegue até a página.
+Leia o LCP na gravação. Para o primeiro byte desde o início da navegação, use
+performance.getEntriesByType("navigation")[0].responseStart no console local.
+Não misture o tempo de espera isolado de uma conexão com essa medida de navegação.
+Para a primeira visita, use um novo perfil limpo. Para o retorno, navegue de novo
+no mesmo perfil, sem recarregamento forçado. Não marque a opção de desativar cache.
+Verifique a condição do servidor nos cabeçalhos, como X-LiteSpeed-Cache.
+Um MISS pode aquecer o cache. Registre separadamente os acessos sem confirmação.
+Alterne a ordem entre origem e destino. Repita em dez pares para cada perfil.
+Abra planilha.html no navegador. Preencha os tempos em ms. Salve o CSV ou o PDF
+antes de fechar. O arquivo não envia nem guarda dados. Use uma cópia por recorte.
+Falhas e horários _______________________________________________________________
+Se a página falhar, anote o motivo, corrija e repita a dupla. Guarde as falhas.
+
+3. Antes de mudar o DNS
+[ ] Conferir páginas, links, mídias, login, formulários e integrações de teste.
+[ ] Verificar carrinho, conta e checkout com dados fictícios em sessões separadas.
+[ ] Conferir registros MX, SPF, DKIM e DMARC com o responsável pelo e-mail.
+[ ] Planejar a sincronização final de pedidos e mensagens e a reversão sem perdas.
+
+4. Depois da migração
+[ ] Conferir certificado, redirecionamentos, canônicas, sitemap e indexabilidade.
+[ ] Repetir o teste de ponta a ponta com contas autorizadas e verificar erros.
+[ ] Confirmar backup, monitoramento e restauração. Manter a origem até o aceite.
+[ ] Apresentar as duas medianas, a dispersão e as limitações de cada medição.
+
+Resumo para o cliente
+O primeiro byte passou de ____ para ____ ms. O conteúdo principal passou de ____
+para ____ ms. O teste ocorreu em __________. As falhas observadas foram ________.
+Recomendação ________________________  Próxima verificação ______________________.
+Aceite ______________________________  Data ____________________________________.
+
+Dados de referência da ZenHost, separados dos resultados do cliente
+https://zenhost.com.br/estudos/cache-wordpress#laboratorio

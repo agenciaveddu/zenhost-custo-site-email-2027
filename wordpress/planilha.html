@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none';form-action 'none'">
+<title>WordPress | Comparação de migração | ZenHost</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:980px;padding:clamp(14px,4vw,50px);color:#102c4c;font:16px/1.55 system-ui}b{color:#004cc2}h1{font-size:clamp(25px,4vw,38px);line-height:1.14;letter-spacing:-.04em}h2{font-size:20px}p{max-width:72ch}table{border-collapse:collapse;text-align:right;width:100%;font-variant-numeric:tabular-nums}th,td{padding:7px 9px;border-bottom:1px solid #c9d7e8}th{background:#eef5ff;font-weight:600;text-align:center}th:first-child{text-align:left}input,select,button{border:1px solid #8198ae;border-radius:5px;padding:8px;font:inherit;color:inherit}input{width:100%;min-width:88px;background:#fff9db;text-align:right}input:invalid{border-color:#b52211;background:#fff1ee}select{margin:6px;background:white}button{cursor:pointer;background:#064cc5;color:white;border:none;padding:10px 17px;margin:16px 8px 8px 0}button+button{background:#204468}section{overflow:auto}small{display:block}#aviso{color:#874600}label{display:inline-block}
+@media print{body{font-size:11px;padding:0}button{display:none}th,td,input{padding:3px}input{border:none}section{overflow:visible}}
+</style>
+<main><b>ZenHost / WordPress</b><h1>O site ficou mais rápido depois da migração?</h1>
+<p>Preencha uma cópia por página, perfil e tipo de visita. Use o mesmo navegador, conteúdo e conexão. Faça dez pares de medições em milissegundos. Use 1.200 ms para uma leitura de 1,2 s e digite o valor sem separador de milhar.</p>
+<label>Perfil<select id="perfil"><option>Computador</option><option>Celular simulado</option><option>Celular real</option></select></label>
+<label>Visita<select id="visita"><option>Primeira</option><option>Retorno</option></select></label>
+<h2>Medianas em milissegundos</h2>
+<section tabindex="0" aria-label="Resumo dos resultados"><table><thead><tr><th>Medida</th><th>Antes</th><th>Depois</th><th>Diferença</th><th>Variação</th></tr></thead><tbody id="resumo"></tbody></table></section>
+<p id="aviso" aria-live="polite"></p>
+<small>A diferença é o tempo depois da mudança menos o anterior. Um valor negativo indica menos tempo de espera. Confira a dispersão e registre falhas no roteiro antes de recomendar a troca.</small>
+<h2>Dez medições por ambiente</h2>
+<p>O primeiro byte (TTFB) indica quando a resposta começa a chegar. O LCP indica quando o maior conteúdo visível aparece.</p>
+<section tabindex="0" aria-label="Planilha de entrada"><table id="dados"><thead><tr><th>Par</th><th>TTFB antes</th><th>TTFB depois</th><th>LCP antes</th><th>LCP depois</th></tr></thead><tbody></tbody></table></section>
+<button id="salvar">Exportar CSV</button><button onclick="print()">Imprimir ou salvar PDF</button>
+<small>Os dados ficam apenas nesta aba. Exporte o resultado antes de fechar ou recarregar a planilha. O CSV usa ponto e vírgula como separador e vírgula decimal.</small>
+</main>
+<script>
+const el=id=>document.getElementById(id);
+const campos=Array.from({length:10},(_,i)=>{
+ const tr=el('dados').tBodies[0].insertRow();
+ tr.insertCell().textContent=i+1;
+ return Array.from({length:4},(_,j)=>{
+  const input=document.createElement('input');
+  input.type='number'; input.min='0.001'; input.step='any';input.inputMode='decimal';
+  input.setAttribute('aria-label','Par '+(i+1)+' '+el('dados').rows[0].cells[j+1].textContent+' em ms');
+  tr.insertCell().append(input);return input;
+ });
+});
+const n=x=>x==null?'':x.toLocaleString('pt-BR',{useGrouping:false,maximumFractionDigits:3});
+function medir(){
+ const rows=campos.map(row=>row.map(i=>i.validity.valid&&Number.isFinite(i.valueAsNumber)?i.valueAsNumber:null));
+ el('resumo').replaceChildren();
+ const saida=[['Perfil','Visita','Par','TTFB antes (ms)','TTFB depois (ms)','LCP antes (ms)','LCP depois (ms)'],
+ ...rows.map((r,i)=>[el('perfil').value,el('visita').value,i+1,...r.map(n)]),[],['Mediana','Antes (ms)','Depois (ms)','Diferença (ms)','Variação']];
+ const med=v=>{v.sort((a,b)=>a-b);return (v[4]+v[5])/2};
+ const faltas=[];
+ for(const [j,t] of [[0,'TTFB'],[2,'LCP']]){
+  const valid=rows.filter(r=>r[j]!=null&&r[j+1]!=null);
+  let line=[t,'Pendente','Pendente','',''];
+  if(valid.length===10){
+   const a=med(valid.map(r=>r[j])),b=med(valid.map(r=>r[j+1]));
+   line=[t,n(a),n(b),n(b-a),n((b-a)*100/a)+'%'];
+  }else faltas.push(t+' com '+valid.length+' de 10 pares válidos');
+  const tr=el('resumo').insertRow();line.forEach(x=>tr.insertCell().textContent=x);saida.push(line);
+ }
+ el('aviso').textContent=faltas.length?faltas.join('. ')+'. Complete os dez pares com valores positivos.':'Medições completas.';
+ return saida;
+}
+document.addEventListener('input',medir);medir();
+el('salvar').onclick=()=>{
+ const a=document.createElement('a');
+ a.href=URL.createObjectURL(new Blob(['\ufeff'+medir().map(r=>r.join(';')).join('\r\n')],{type:'text/csv;charset=utf-8'}));
+ a.download='wordpress-migracao.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1500)
+};
+</script></html>

@@ -1,0 +1,8 @@
+*.csv -text
+*.sh text eol=lf
+*.json text eol=lf
+*.php text eol=lf
+*.py text eol=lf
+*.md text eol=lf
+*.txt text eol=lf
+*.html text eol=lf
