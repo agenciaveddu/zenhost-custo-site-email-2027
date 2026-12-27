@@ -25,3 +25,33 @@ O programa confere as 22 linhas dos dois arquivos contra as fórmulas abaixo. O 
 Uma agência recebeu uma cotação de R$ 240 anuais para um site. Com cinco caixas de R$ 5 mensais, o total anual é R$ 540. Com dez, sobe para R$ 840. O Presença custa R$ 538,92 nos dois casos, com 15 GB divididos entre arquivos, banco e e-mails. Cinco caixas de 5 GB cheias precisariam de 25 GB só para as mensagens. Para uma equipe com esse histórico, o pacote de 15 GB não serve.
 
 Ao citar o estudo, informe ZenHost, estudo de custo de site e e-mail, séries de 25 e 27 de dezembro de 2026. Inclua o cenário usado e a data da sua própria conferência.
+
+## Laboratório de e-mail com domínio próprio
+
+Antes de comparar licenças, descubra se a equipe quer ler a mesma caixa em dois aparelhos ou trabalhar com cópias em provedores diferentes. Em 27/12/2026 rodamos [teste_email.py](teste_email.py) com Python 3.13.12. O teste cria três caixas em memória, usa SMTP e IMAP apenas em 127.0.0.1 e descarta as mensagens ao sair. Não precisa de domínio, senha da empresa nem acesso ao Gmail.
+
+Em um ambiente virtual novo, use o mesmo interpretador nos dois comandos.
+
+```sh
+python -m pip install pymap==0.36.7 aiosmtpd==1.4.6
+python teste_email.py
+```
+
+A terceira caixa envia uma mensagem para a empresa. O roteador de teste grava o original e entrega uma cópia em uma segunda conta. A retenção é uma escolha explícita do teste. Um cliente lê a cópia e outro cliente IMAP abre a mesma conta. Os dois veem a leitura. Na caixa da empresa, a mensagem permanece não lida. O cliente move a cópia para Arquivo, responde por SMTP com From e Reply-To da empresa e salva a resposta em Enviados por IMAP.
+
+| Momento | Entrada da empresa | Entrada da segunda conta | Arquivo da segunda conta |
+|---|---:|---:|---:|
+| Primeira entrega | 1 | 1 | 0 |
+| Após arquivar a cópia | 1 | 0 | 1 |
+| Após o remetente responder de volta | 2 | 1 | 1 |
+
+O script confere os identificadores de mensagem e os cabeçalhos de resposta. Uma falha interrompe a execução. Esse cenário não mede entrega externa, autenticação de domínio, filtros de spam, telas do Gmail ou a mudança futura do Google. O envio por SMTP e o armazenamento da mensagem enviada são operações separadas no exemplo.
+
+### Como conferir no provedor
+
+1. Use somente caixas de teste autorizadas. Anote data, dispositivo, versão do aplicativo e se a origem retém cópias. Não publique dados das contas.
+2. Com a mesma conta por IMAP no app e no webmail, marque uma mensagem como lida. Confira a leitura e o nome da pasta após mover a mensagem.
+3. Em outra rodada, use o encaminhamento para uma segunda conta autorizada. Arquive a cópia e confira o original no webmail.
+4. Responda pelo endereço corporativo. No destino, confira De e Responder para. Responda de volta, verifique a chegada na caixa corporativa e procure a primeira resposta em Enviados nas duas contas.
+
+Consulte a [mudança anunciada pelo Google](https://support.google.com/mail/answer/17101213?hl=pt-BR) e o [guia de configuração da ZenHost](https://zenhost.com.br/blog/gmail-com-dominio-proprio).
